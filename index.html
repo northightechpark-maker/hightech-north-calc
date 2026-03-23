@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>מחשבון כדאיות – הייטק בצפון</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --navy:#1a1f3d;
+      --navy-light:#2a3058;
+      --slate:#6b7a90;
+      --slate-light:#9ca8b8;
+      --forest:#0d6b61;
+      --forest-light:#ecf8f6;
+      --bg:#f5f4f1;
+      --surface:#FFFFFF;
+      --text:#1a1f3d;
+      --muted:#6b7a90;
+      --border:#dde1e8;
+      --border-light:#eef0f4;
+      --danger:#c53030;
+      --danger-light:#fef2f2;
+      --radius:10px;
+      --shadow:0 2px 8px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+    }
+
+    body{
+      font-family:'Inter',Arial,Helvetica,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.6;
+      min-height:100vh;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ===== HEADER ===== */
+    .header{
+      background:linear-gradient(135deg,#1a1f3d 0%,#252b5e 50%,#1e2a4a 100%);
+      color:#fff;
+      padding:40px 24px 32px;
+      text-align:center;
+    }
+    .header .brand{
+      font-size:11px;font-weight:600;
+      color:rgba(255,255,255,.4);
+      letter-spacing:.1em;text-transform:uppercase;
+      margin-bottom:12px;
+    }
+    .header h1{
+      font-size:clamp(24px,4.5vw,34px);
+      font-weight:700;letter-spacing:-.4px;
+      margin-bottom:8px;
+    }
+    .header .sub{
+      color:rgba(255,255,255,.6);font-size:14px;
+      max-width:480px;margin:0 auto 22px;font-weight:400;
+      line-height:1.7;
+    }
+    .header-actions{display:flex;gap:10px;justify-content:center}
+    .header-actions button{
+      font-family:inherit;font-size:13px;font-weight:600;
+      padding:10px 22px;border-radius:8px;
+      cursor:pointer;transition:all .2s ease;
+    }
+    .btn-fill-w{background:#fff;color:var(--navy);border:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+    .btn-fill-w:hover{background:rgba(255,255,255,.92);transform:translateY(-1px)}
+    .btn-outline-w{background:transparent;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.18)}
+    .btn-outline-w:hover{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+
+    /* ===== CONTAINER ===== */
+    .container{max-width:720px;margin:0 auto;padding:0 20px 60px}
+
+    /* ===== PROGRESS ===== */
+    .progress-wrap{
+      position:sticky;top:0;z-index:100;
+      background:var(--surface);border-bottom:1px solid var(--border);
+      padding:14px 24px;
+    }
+    .progress-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:0}
+    .step-dot{
+      display:flex;flex-direction:column;align-items:center;gap:4px;
+      flex:0 0 auto;cursor:pointer;position:relative;z-index:2;
+    }
+    .step-dot .circle{
+      width:32px;height:32px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:700;
+      border:2px solid var(--border);background:var(--surface);color:var(--slate);
+      transition:all .25s ease;
+    }
+    .step-dot.active .circle{border-color:var(--navy);background:var(--navy);color:#fff;box-shadow:0 2px 10px rgba(26,31,61,.25)}
+    .step-dot.done .circle{border-color:var(--forest);background:var(--forest);color:#fff;box-shadow:0 2px 8px rgba(13,107,97,.2)}
+    .step-dot .slabel{font-size:12px;font-weight:600;color:var(--slate);white-space:nowrap}
+    .step-dot.active .slabel{color:var(--navy)}
+    .step-dot.done .slabel{color:var(--forest)}
+    .step-line{flex:1;height:1.5px;background:var(--border);margin:0 2px;position:relative;z-index:1;margin-bottom:16px}
+    .step-line.done{background:var(--forest)}
+    @media(max-width:500px){.step-dot .slabel{display:none}}
+
+    /* ===== STEP PANELS ===== */
+    .step-panel{display:none;animation:fadeIn .3s ease}
+    .step-panel.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ===== CARD ===== */
+    .card{
+      background:var(--surface);border-radius:14px;
+      border:1px solid rgba(0,0,0,.06);
+      box-shadow:0 4px 20px rgba(0,0,0,.07),0 1px 3px rgba(0,0,0,.04);
+      margin-top:20px;overflow:hidden;
+    }
+    .card-header{
+      padding:20px 24px 16px;
+      border-bottom:1px solid var(--border);
+    }
+    .card-header h2{font-size:17px;font-weight:700;margin-bottom:4px}
+    .card-header p{font-size:13px;color:var(--slate-light);font-weight:400}
+    .card-body{padding:24px}
+
+    /* ===== FORM ===== */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    @media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+    .field{display:flex;flex-direction:column;gap:5px}
+    .field.full{grid-column:1/-1}
+    .field > label{
+      font-size:13px;font-weight:600;color:var(--text);
+      display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+    }
+    .field input,.field select{
+      width:100%;padding:0 14px;border-radius:8px;
+      border:1.5px solid var(--border);background:#fafaf8;
+      font-family:inherit;font-size:14px;color:var(--text);
+      transition:all .2s ease;outline:none;
+      height:46px;
+    }
+    .field select{padding-right:10px}
+    .field input:hover,.field select:hover{border-color:var(--slate-light);background:#fff}
+    .field input:focus,.field select:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(26,31,61,.08)}
+    .field input::placeholder{color:var(--slate-light);font-size:13px}
+    .field .hint{font-size:11px;color:var(--slate);font-weight:400}
+    .field input.has-error,.field select.has-error{border-color:var(--danger)}
+    .field .error-msg{font-size:11px;color:var(--danger);font-weight:500;display:none}
+    .field .error-msg.show{display:block}
+
+    /* ===== RADIO GROUP ===== */
+    .radio-group{display:flex;gap:6px}
+    .radio-group label{
+      flex:1;display:flex;align-items:center;justify-content:center;
+      padding:10px 12px;border-radius:8px;cursor:pointer;
+      border:1.5px solid var(--border);background:#fafaf8;
+      font-size:13px;font-weight:500;color:var(--muted);
+      transition:all .2s ease;
+    }
+    .radio-group label:hover{border-color:var(--slate-light);background:#fff}
+    .radio-group input[type="radio"]{display:none}
+    .radio-group label:has(input:checked){
+      border-color:var(--navy);background:rgba(26,31,61,.04);color:var(--navy);font-weight:600;
+      box-shadow:0 0 0 3px rgba(26,31,61,.06);
+    }
+
+    /* ===== TOOLTIP ===== */
+    .tip{position:relative;display:inline-flex;cursor:help}
+    .tip .tip-icon{
+      width:16px;height:16px;border-radius:50%;
+      background:var(--border);color:var(--slate);
+      display:inline-flex;align-items:center;justify-content:center;
+      font-size:9px;font-weight:700;flex-shrink:0;
+    }
+    .tip:hover .tip-icon{background:var(--slate-light);color:#fff}
+    .tip .tip-box{
+      display:none;position:absolute;right:auto;left:0;top:28px;z-index:999;
+      width:min(300px,80vw);padding:16px 18px;border-radius:10px;
+      background:var(--surface);border:1px solid var(--border);
+      box-shadow:0 8px 28px rgba(0,0,0,.12);font-size:12px;color:var(--muted);
+      font-weight:400;line-height:1.7;
+    }
+    .tip .tip-box strong{color:var(--text);display:block;margin-bottom:3px;font-size:12px;font-weight:600}
+    .tip:hover .tip-box,.tip:focus-within .tip-box{display:block}
+
+    /* ===== BUTTONS ===== */
+    .btn-row{display:flex;gap:10px;margin-top:28px}
+    .btn-row.center{justify-content:center}
+    .btn{
+      padding:13px 28px;border-radius:10px;border:none;
+      font-family:inherit;font-size:14px;font-weight:600;
+      cursor:pointer;transition:all .2s ease;
+    }
+    .btn-primary{
+      flex:1;
+      background:linear-gradient(135deg,var(--navy) 0%,#252b5e 100%);color:#fff;
+      box-shadow:0 2px 8px rgba(26,31,61,.2);
+    }
+    .btn-primary:hover{background:linear-gradient(135deg,var(--navy-light) 0%,#303870 100%);transform:translateY(-1px);box-shadow:0 4px 14px rgba(26,31,61,.25)}
+    .btn-secondary{
+      background:var(--surface);color:var(--muted);
+      border:1.5px solid var(--border);
+    }
+    .btn-secondary:hover{border-color:var(--slate-light);color:var(--text);background:#fafaf8}
+
+    /* ===== FUNDING CARDS ===== */
+    .funding-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+    @media(max-width:600px){.funding-cards{grid-template-columns:1fr 1fr}}
+    .funding-card{
+      padding:18px 12px;border-radius:10px;text-align:center;
+      border:1.5px solid var(--border);cursor:pointer;
+      transition:all .2s ease;background:#fafaf8;
+    }
+    .funding-card:hover{border-color:var(--slate-light);background:#fff;transform:translateY(-1px)}
+    .funding-card.selected{
+      border-color:var(--navy);background:rgba(26,31,61,.03);
+      box-shadow:0 2px 10px rgba(26,31,61,.1);
+    }
+    .funding-card .fc-icon{
+      font-size:14px;font-weight:700;color:var(--slate);
+      margin-bottom:4px;letter-spacing:.05em;
+    }
+    .funding-card.selected .fc-icon{color:var(--navy)}
+    .funding-card .fc-title{font-size:13px;font-weight:700;color:var(--text)}
+    .funding-card .fc-desc{font-size:11px;color:var(--slate);margin-top:2px}
+    .funding-form{display:none;animation:fadeIn .25s ease}
+    .funding-form.active{display:block}
+
+    /* ===== SECTION DIVIDER ===== */
+    .section-divider{
+      border-top:1px solid var(--border);
+      margin-top:28px;padding-top:24px;
+    }
+    .section-divider-title{
+      font-size:14px;font-weight:700;color:var(--text);
+      margin-bottom:16px;
+      padding-bottom:8px;
+      border-bottom:1px solid var(--border-light);
+    }
+    .section-divider-title .sd-note{
+      font-size:12px;font-weight:400;color:var(--slate);
+    }
+
+    /* ===== RESULTS ===== */
+    .hero-stat{
+      text-align:center;padding:40px 28px;
+      background:linear-gradient(135deg,#1a1f3d 0%,#252b5e 100%);
+      border-radius:14px;color:#fff;margin-top:20px;
+      box-shadow:0 4px 20px rgba(26,31,61,.2);
+    }
+    .hero-stat .hero-label{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:6px;font-weight:500;letter-spacing:.03em}
+    .hero-stat .hero-number{font-size:clamp(32px,7vw,44px);font-weight:700;letter-spacing:-1px;color:#fff}
+    .hero-stat .hero-split{
+      display:flex;gap:16px;justify-content:center;margin-top:16px;
+    }
+    .hero-stat .hs-item{
+      padding:12px 20px;border-radius:var(--radius);
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .hero-stat .hs-item .hs-val{font-size:18px;font-weight:700;color:#fff}
+    .hero-stat .hs-item .hs-lbl{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;font-weight:400}
+
+    .results-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+    @media(max-width:600px){.results-grid{grid-template-columns:1fr 1fr}}
+    .result-card{
+      padding:18px;border-radius:10px;
+      background:var(--surface);border:1px solid rgba(0,0,0,.06);
+      box-shadow:0 2px 10px rgba(0,0,0,.05);
+    }
+    .result-card .rc-label{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px}
+    .result-card .rc-value{font-size:20px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+    .result-card .rc-badge{
+      display:inline-block;margin-top:8px;padding:3px 8px;
+      border-radius:var(--radius);font-size:10px;font-weight:600;
+    }
+    .rc-badge.eligible{background:var(--forest-light);color:var(--forest)}
+    .rc-badge.not-eligible{background:var(--danger-light);color:var(--danger)}
+
+    .detail-section{margin-top:24px}
+    .detail-section h3{font-size:15px;font-weight:700;margin-bottom:12px}
+    .detail-row{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:16px 18px;border-radius:10px;margin-bottom:8px;
+      background:var(--surface);border:1px solid rgba(0,0,0,.06);
+      box-shadow:0 1px 4px rgba(0,0,0,.03);
+    }
+    .detail-row .dr-right{display:flex;align-items:center;gap:12px}
+    .detail-row .dr-title{font-weight:600;font-size:13px}
+    .detail-row .dr-sub{font-size:11px;color:var(--muted);margin-top:1px}
+    .detail-row .dr-amount{font-size:17px;font-weight:700;letter-spacing:-.2px}
+    .detail-row .dr-status{
+      width:24px;height:24px;border-radius:50%;display:flex;
+      align-items:center;justify-content:center;font-size:12px;font-weight:700;
+    }
+    .dr-status.yes{background:var(--forest-light);color:var(--forest)}
+    .dr-status.no{background:var(--danger-light);color:var(--danger)}
+
+    /* ===== WHATSAPP CTA ===== */
+    .wa-cta{
+      display:flex;align-items:center;justify-content:center;gap:10px;
+      margin-top:24px;padding:16px 20px;border-radius:10px;
+      background:#25D366;
+      color:#fff;text-decoration:none;font-weight:600;font-size:14px;
+      transition:all .2s ease;box-shadow:0 2px 10px rgba(37,211,102,.25);
+    }
+    .wa-cta:hover{background:#1EB954;transform:translateY(-1px);box-shadow:0 4px 16px rgba(37,211,102,.3)}
+    .wa-cta svg{width:22px;height:22px;fill:#fff;flex-shrink:0}
+
+    /* ===== LINKS ===== */
+    .links-section{margin-top:28px}
+    .links-section h3{font-size:15px;font-weight:700;margin-bottom:12px}
+    .links-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media(max-width:600px){.links-grid{grid-template-columns:1fr}}
+    .links-group h4{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+    .links-group ul{list-style:none;padding:0}
+    .links-group li{margin-bottom:5px}
+    .links-group a{font-size:13px;color:var(--navy);text-decoration:none;font-weight:500}
+    .links-group a:hover{text-decoration:underline}
+    .links-group .info-text{font-size:11px;color:var(--slate)}
+
+    /* ===== INFO BANNER ===== */
+    .info-banner{
+      background:#f0f4fa;
+      border:1px solid #d8e0ed;
+      border-radius:10px;
+      padding:14px 18px;
+      margin:20px 0 0;
+      display:flex;align-items:flex-start;gap:10px;
+      font-size:12px;color:var(--muted);line-height:1.7;
+    }
+    .info-banner .ib-icon{
+      flex-shrink:0;color:var(--slate);font-size:14px;font-weight:700;margin-top:1px;
+    }
+    .info-banner strong{color:var(--text)}
+
+    /* ===== CONFIRM DIALOG ===== */
+    .confirm-overlay{
+      display:none;position:fixed;inset:0;z-index:9999;
+      background:rgba(0,0,0,.4);
+      align-items:center;justify-content:center;
+    }
+    .confirm-overlay.show{display:flex}
+    .confirm-box{
+      background:#fff;border-radius:14px;padding:32px;
+      max-width:360px;width:90%;text-align:center;
+      box-shadow:0 12px 40px rgba(0,0,0,.2);
+    }
+    .confirm-box h4{font-size:16px;font-weight:700;margin-bottom:8px}
+    .confirm-box p{font-size:13px;color:var(--muted);margin-bottom:22px}
+    .confirm-box .cb-btns{display:flex;gap:10px;justify-content:center}
+    .confirm-box .cb-btns button{
+      padding:10px 24px;border-radius:8px;border:none;
+      font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    }
+
+    /* ===== FOOTER ===== */
+    .site-footer{
+      background:#efeeeb;
+      border-top:1px solid var(--border);
+      padding:36px 20px 44px;
+    }
+    .site-footer .inner{max-width:720px;margin:0 auto}
+    .site-footer h3{font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text)}
+    .site-footer ul{
+      padding:0 18px;margin:0;
+      display:flex;flex-direction:column;gap:6px;
+      font-size:12px;color:var(--muted);line-height:1.7;
+      list-style:disc;
+    }
+    .site-footer .sources-toggle{
+      display:inline-flex;align-items:center;gap:6px;
+      margin-top:18px;padding:0;border:none;background:none;
+      font-size:12px;font-weight:600;color:var(--navy);cursor:pointer;
+      font-family:'Inter',Arial,sans-serif;
+    }
+    .site-footer .sources-toggle:hover{color:var(--forest)}
+    .site-footer .sources-toggle .arrow{
+      display:inline-block;transition:transform .2s;font-size:10px;
+    }
+    .site-footer .sources-toggle.open .arrow{transform:rotate(90deg)}
+    .site-footer .sources-list{
+      display:none;margin-top:12px;padding:18px;
+      background:#fff;border:1px solid var(--border);border-radius:10px;
+      box-shadow:0 2px 8px rgba(0,0,0,.04);
+    }
+    .site-footer .sources-list.show{display:block}
+    .site-footer .sources-list h4{font-size:12px;font-weight:700;color:var(--text);margin:12px 0 6px}
+    .site-footer .sources-list h4:first-child{margin-top:0}
+    .site-footer .sources-list a{
+      display:block;font-size:11px;color:var(--navy);text-decoration:none;
+      line-height:1.8;padding-right:8px;
+    }
+    .site-footer .sources-list a:hover{text-decoration:underline;color:var(--forest)}
+    .site-footer .brand-line{
+      text-align:center;margin-top:20px;font-size:11px;color:var(--slate);
+    }
+    .site-footer .brand-line a{color:var(--navy);text-decoration:none;font-weight:500}
+  </style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <h1>מחשבון כדאיות &ndash; הייטק בצפון</h1>
+  <div class="sub">בדקו כמה תחסכו ממעבר או פתיחת שלוחה באזור עדיפות לאומית א׳</div>
+  <div class="header-actions">
+    <button class="btn-fill-w" onclick="fillExample()">מלא דוגמה</button>
+    <button class="btn-outline-w" onclick="confirmReset()">איפוס</button>
+  </div>
+</div>
+
+<!-- ===== PROGRESS ===== -->
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="step-dot active" onclick="goStep(0)"><div class="circle">1</div><div class="slabel">פרופיל חברה</div></div>
+    <div class="step-line"></div>
+    <div class="step-dot" onclick="goStep(1)"><div class="circle">2</div><div class="slabel">כוח אדם ומו"פ</div></div>
+    <div class="step-line"></div>
+    <div class="step-dot" onclick="goStep(2)"><div class="circle">3</div><div class="slabel">גיוס הון</div></div>
+    <div class="step-line"></div>
+    <div class="step-dot" onclick="goStep(3)"><div class="circle">4</div><div class="slabel">תוצאות</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- INFO BANNER -->
+  <div class="info-banner">
+    <div class="ib-icon">i</div>
+    <div>
+      <strong>המידע המוזן אינו נשמר בשום מאגר.</strong>
+      המחשבון נועד לבדיקה ראשונית בלבד. מומלץ להיוועץ ברו"ח או יועץ מס לפני קבלת החלטות כלכליות.
+    </div>
+  </div>
+
+  <!-- ===== STEP 1 ===== -->
+  <div class="step-panel active" id="step0">
+    <div class="card">
+      <div class="card-header">
+        <h2>פרופיל החברה</h2>
+        <p>נתוני בסיס על החברה. השאירו שדות ריקים אם אינם רלוונטיים.</p>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>מחזור שנתי (ש"ח)</label>
+            <input id="annualRevenue" type="number" min="0" step="1000" placeholder="השאירו ריק אם לא רלוונטי" />
+            <div class="hint">סה"כ הכנסות החברה בשנה.</div>
+          </div>
+          <div class="field">
+            <label>
+              רווח חייב במס (ש"ח/שנה)
+              <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>רווח חייב במס</strong>הרווח שעליו משלמים מס חברות — הכנסות פחות הוצאות מוכרות. חייב להיות נמוך מהמחזור.</span></span>
+            </label>
+            <input id="annualProfit" type="number" min="0" step="1000" placeholder="השאירו ריק אם לא רלוונטי" />
+            <div class="error-msg" id="errProfit">הרווח לא יכול לעלות על המחזור השנתי.</div>
+          </div>
+          <div class="field">
+            <label>
+              יצוא מתוך ההכנסות (%)
+              <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>תנאי ייצוא</strong>כדי להיחשב "מפעל טכנולוגי מועדף" נדרש שלפחות 25% מההכנסות יגיעו ממכירות ללקוחות בחו"ל.</span></span>
+            </label>
+            <input id="exportPct" type="number" min="0" max="100" step="1" value="25" />
+          </div>
+          <div class="field">
+            <label>
+              שוק יעד מעל 15.4 מיליון תושבים?
+              <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>גודל שוק יעד</strong>אחד מתנאי הזכאות — השוק שאליו מייצאים חייב להיות בהיקף של לפחות 15.4 מיליון תושבים.</span></span>
+            </label>
+            <div class="radio-group">
+              <label><input type="radio" name="marketResidents" value="yes" checked /><span>כן</span></label>
+              <label><input type="radio" name="marketResidents" value="no" /><span>לא</span></label>
+              <label><input type="radio" name="marketResidents" value="na" /><span>לא רלוונטי</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label>
+              הכנסה טכנולוגית מוכרת?
+              <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>הכנסה טכנולוגית</strong>הכנסה שמקורה במוצר/שירות טכנולוגי (תוכנה, SaaS, IP) — מוגדרת כך ע"י רשות החדשנות.</span></span>
+            </label>
+            <div class="radio-group">
+              <label><input type="radio" name="techIncome" value="yes" checked /><span>כן</span></label>
+              <label><input type="radio" name="techIncome" value="no" /><span>לא</span></label>
+              <label><input type="radio" name="techIncome" value="na" /><span>לא בטוח</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label>
+              מס חברות נוכחי להשוואה (%)
+              <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>מס חברות להשוואה</strong>שיעור מס החברות הסטנדרטי בישראל הוא 23%. אם החברה כבר נהנית משיעור מופחת, הזינו את השיעור הנוכחי.</span></span>
+            </label>
+            <input id="baselineCorpTax" type="number" min="0" step="0.1" value="23" />
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="validateAndNext(0)">המשך</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 2 ===== -->
+  <div class="step-panel" id="step1">
+    <div class="card">
+      <div class="card-header">
+        <h2>כוח אדם ומו"פ</h2>
+        <p>נתוני עובדים ומחקר ופיתוח. השאירו ריק שדות שאינם רלוונטיים.</p>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>סה"כ עובדים בחברה</label>
+            <input id="totalEmployees" type="number" min="0" step="1" placeholder="השאירו ריק אם לא רלוונטי" />
+          </div>
+          <div class="field">
+            <label>מספר עובדי מו"פ <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>עובדי מו"פ</strong>עובדים שעיקר תפקידם פיתוח מוצר/טכנולוגיה. נדרש: לפחות 3 עובדי מו"פ, או 20% מסך העובדים, או השקעת 7% מהמחזור במו"פ.</span></span></label>
+            <input id="rndEmployees" type="number" min="0" step="1" placeholder="השאירו ריק אם לא רלוונטי" />
+          </div>
+          <div class="field">
+            <label>הוצאות מו"פ שנתיות (ש"ח) <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>הוצאות מו"פ</strong>סה"כ ההוצאות על מחקר ופיתוח בשנה — כולל שכר צוות מו"פ, כלים, שרתים, ספקי משנה.</span></span></label>
+            <input id="rndSpend" type="number" min="0" step="1000" placeholder="השאירו ריק אם לא רלוונטי" />
+            <div class="error-msg" id="errRnd">הוצאות מו"פ לא יכולות לעלות על המחזור השנתי.</div>
+          </div>
+        </div>
+
+        <div class="section-divider">
+          <div class="section-divider-title">סבסוד שכר עובדים חדשים בצפון <span class="sd-note">(הוראת מנכ"ל 4.18)</span> <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>הוראת מנכ"ל 4.18</strong>מסלול של משרד הכלכלה לסבסוד 24%-35% מעלות השכר של עובדים חדשים באזורי עדיפות, למשך 24 חודשים. נדרש: מינימום 5 עובדים חדשים, לפחות 60% מהם תושבי אזורי עדיפות.</span></span></div>
+          <div class="form-grid">
+            <div class="field">
+              <label>מספר עובדים חדשים מתוכננים בצפון</label>
+              <input id="ceoHeadcount" type="number" min="0" step="1" placeholder="השאירו ריק אם לא רלוונטי" />
+              <div class="hint">מינימום 5, מקסימום 100 עובדים.</div>
+            </div>
+            <div class="field">
+              <label>שכר חודשי ממוצע לעובד חדש (ש"ח)</label>
+              <input id="ceoAvgSalary" type="number" min="0" step="100" placeholder="השאירו ריק אם לא רלוונטי" />
+              <div class="hint">תקרת שכר מוכרת לסבסוד: 30,000 ש"ח.</div>
+            </div>
+            <div class="field">
+              <label>% תושבי אזורי עדיפות מהעובדים החדשים <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>תושבי אזור עדיפות</strong>עובדים שגרים ביישובים המוגדרים כאזור עדיפות לאומית. נדרש שלפחות 60% מהעובדים החדשים יהיו תושבי אזורים אלו.</span></span></label>
+              <input id="ceoPeripheryPct" type="number" min="0" max="100" step="1" value="65" />
+            </div>
+            <div class="field">
+              <label>שיעור סבסוד <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>אשכול פריפריאלי</strong>שיעור הסבסוד משתנה לפי דירוג הפריפריאליות של היישוב: 24% (נמוך), 30% (בינוני), 35% (גבוה).</span></span></label>
+              <select id="ceo418Rate"><option value="0.24">24%</option><option value="0.30" selected>30%</option><option value="0.35">35%</option></select>
+            </div>
+            <div class="field">
+              <label>עמידה בתמהיל שכר? <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>תמהיל שכר</strong>תנאי סף: לפחות 10% מהעובדים צריכים להרוויח פי 2.5 מהשכר הממוצע במשק.</span></span></label>
+              <div class="radio-group">
+                <label><input type="radio" name="ceoMix" value="yes" checked /><span>כן</span></label>
+                <label><input type="radio" name="ceoMix" value="no" /><span>לא</span></label>
+                <label><input type="radio" name="ceoMix" value="na" /><span>לא בטוח</span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goStep(0)">חזרה</button>
+          <button class="btn btn-primary" onclick="validateAndNext(1)">המשך</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 3 ===== -->
+  <div class="step-panel" id="step2">
+    <div class="card">
+      <div class="card-header">
+        <h2>גיוס הון ונתונים נוספים</h2>
+        <p>בחרו את שלב הגיוס הרלוונטי. אם אין גיוס — דלגו ולחצו "חשב תוצאות".</p>
+      </div>
+      <div class="card-body">
+        <div class="funding-cards">
+          <div class="funding-card" onclick="selectFunding('preseed')" id="fc-preseed">
+            <div class="fc-icon">P-S</div><div class="fc-title">Pre-Seed</div><div class="fc-desc">מענק עד 1.65M</div>
+          </div>
+          <div class="funding-card" onclick="selectFunding('seed')" id="fc-seed">
+            <div class="fc-icon">Seed</div><div class="fc-title">Seed</div><div class="fc-desc">מענק עד 5.5M</div>
+          </div>
+          <div class="funding-card" onclick="selectFunding('roundA')" id="fc-roundA">
+            <div class="fc-icon">A</div><div class="fc-title">Round A</div><div class="fc-desc">מענק עד 16.5M</div>
+          </div>
+          <div class="funding-card" onclick="selectFunding('bigCo')" id="fc-bigCo">
+            <div class="fc-icon">Corp</div><div class="fc-title">חברה גדולה</div><div class="fc-desc">מרכז מו"פ בצפון</div>
+          </div>
+        </div>
+
+        <div class="funding-form" id="form-preseed">
+          <div class="form-grid">
+            <div class="field"><label>גודל סבב השקעה (ש"ח)</label><input id="preSeedRound" type="number" min="0" step="1000" placeholder="לדוגמה: 2,000,000" /></div>
+            <div class="field"><label>% משקיע משלים <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>משקיע משלים</strong>המשקיע הפרטי שמשקיע לצד המענק הממשלתי. נדרש לפחות 15%.</span></span></label><input id="preSeedInvestor" type="number" min="0" max="100" step="1" value="15" /><div class="hint">נדרש לפחות 15%.</div></div>
+          </div>
+        </div>
+        <div class="funding-form" id="form-seed">
+          <div class="form-grid">
+            <div class="field"><label>גודל סבב השקעה (ש"ח)</label><input id="seedRound" type="number" min="0" step="1000" placeholder="לדוגמה: 12,000,000" /></div>
+            <div class="field"><label>% משקיע משלים (נדרש ≥15%)</label><input id="seedInvestor" type="number" min="0" max="100" step="1" value="15" /></div>
+            <div class="field"><label>מימון מצטבר עד היום (ש"ח) <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>מימון מצטבר</strong>סה"כ כל הכספים שהחברה גייסה עד היום. תקרה: 15 מיליון ש"ח.</span></span></label><input id="seedFundingToDate" type="number" min="0" step="1000" placeholder="תקרה: 15,000,000" /></div>
+            <div class="field"><label>הכנסות שנתיות (ש"ח)</label><input id="seedRevenue" type="number" min="0" step="1000" placeholder="תקרה: 3,000,000" /></div>
+          </div>
+        </div>
+        <div class="funding-form" id="form-roundA">
+          <div class="form-grid">
+            <div class="field"><label>גודל סבב השקעה (ש"ח)</label><input id="aRound" type="number" min="0" step="1000" placeholder="לדוגמה: 20,000,000" /></div>
+            <div class="field"><label>% משקיע משלים (נדרש ≥15%)</label><input id="aInvestor" type="number" min="0" max="100" step="1" value="15" /></div>
+            <div class="field"><label>גיוסים מצטברים עד היום (ש"ח) <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>גיוסים מצטברים</strong>סה"כ כל הכספים שנכנסו לחברה. תקרה: 50 מיליון ש"ח.</span></span></label><input id="aFundingToDate" type="number" min="0" step="1000" placeholder="תקרה: 50,000,000" /></div>
+            <div class="field"><label>הכנסות שנתיות (ש"ח)</label><input id="aRevenue" type="number" min="0" step="1000" placeholder="תקרה: 30,000,000" /></div>
+          </div>
+        </div>
+        <div class="funding-form" id="form-bigCo">
+          <div class="form-grid">
+            <div class="field"><label>מחזור מכירות שנתי ($)</label><input id="bigSalesUSD" type="number" min="0" step="1000" placeholder="נדרש מעל $70M" /><div class="hint">מינימום: 70 מיליון דולר.</div></div>
+            <div class="field"><label>הוצאות מו"פ שנתיות למרכז (ש"ח)</label><input id="bigRndSpend" type="number" min="0" step="1000" placeholder="לדוגמה: 20,000,000" /></div>
+            <div class="field"><label>שנות-אדם באתר <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>שנות-אדם (Person-Years)</strong>עובד אחד במשרה מלאה לשנה שלמה = שנת-אדם אחת. למשל: 15 עובדים = 15 שנות-אדם. נדרש מינימום 15.</span></span></label><input id="bigPersonYears" type="number" min="0" step="1" placeholder="נדרש לפחות 15" /></div>
+            <div class="field"><label>שיעור סיוע</label><select id="bigRndRate"><option value="0.50">50%</option><option value="0.60" selected>60%</option><option value="0.70">70%</option></select></div>
+          </div>
+        </div>
+
+        <div class="section-divider">
+          <div class="section-divider-title">הטבות נוספות <span class="sd-note">(אופציונלי)</span></div>
+          <div class="form-grid">
+            <div class="field"><label>דיבידנד שנתי צפוי (ש"ח) <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>חיסכון מס דיבידנד</strong>חלוקת רווחים לבעלי מניות. במפעל מועדף: מס 20% (במקום 25%-30%).</span></span></label><input id="annualDividend" type="number" min="0" step="1000" placeholder="השאירו ריק אם לא רלוונטי" /></div>
+            <div class="field"><label>שווי IP צפוי למכירה (ש"ח) <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>מכירת קניין רוחני (IP)</strong>מכירת פטנטים, טכנולוגיה או נכסים לא מוחשיים. מס מופחת: 12% (או 6%) במקום 25%.</span></span></label><input id="ipSaleValue" type="number" min="0" step="1000" placeholder="השאירו ריק אם לא רלוונטי" /></div>
+            <div class="field"><label>תנופה (Ideation) &ndash; תקציב פרויקט (ש"ח) <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>מסלול תנופה</strong>מענק של 80% מהתקציב (עד 200,000 ש"ח) להוכחת היתכנות טכנולוגית. לא דורש משקיע חיצוני.</span></span></label><input id="tenufaBudget" type="number" min="0" step="1000" placeholder="השאירו ריק אם לא רלוונטי" /></div>
+          </div>
+        </div>
+
+        <div class="section-divider">
+          <div class="section-divider-title">הזנק להייטק &ndash; שלוחה בפריפריה <span class="sd-note">(אופציונלי)</span> <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>הזנק להייטק</strong>מסלול לסבסוד הכשרה והעסקה של ג'וניורים בשלוחה בצפון. יחס נדרש: בכיר אחד לכל 5 ג'וניורים. מענק: 30%-70%.</span></span></div>
+          <div class="form-grid">
+            <div class="field"><label>מספר ג'וניורים</label><input id="juniorCount" type="number" min="0" step="1" placeholder="השאירו ריק אם לא רלוונטי" /></div>
+            <div class="field"><label>מספר בכירים/חונכים <span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="tip-box"><strong>חונכים (Mentors)</strong>עובדים מנוסים שמלווים את הג'וניורים. יחס: בכיר אחד לכל 5 ג'וניורים לכל היותר.</span></span></label><input id="seniorCount" type="number" min="0" step="1" placeholder="השאירו ריק אם לא רלוונטי" /></div>
+            <div class="field"><label>תקציב תוכנית הזנק (ש"ח)</label><input id="branchBudget" type="number" min="0" step="1000" placeholder="השאירו ריק אם לא רלוונטי" /></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goStep(1)">חזרה</button>
+          <button class="btn btn-primary" onclick="calcAndShow()">חשב תוצאות</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 4: RESULTS ===== -->
+  <div class="step-panel" id="step3">
+    <div class="hero-stat">
+      <div class="hero-label">סה"כ הטבות משוערות</div>
+      <div class="hero-number" id="heroTotal">&#8362; 0</div>
+      <div class="hero-split">
+        <div class="hs-item"><div class="hs-val" id="heroAnnual">&#8362;0</div><div class="hs-lbl">חיסכון שנתי</div></div>
+        <div class="hs-item"><div class="hs-val" id="heroOnetime">&#8362;0</div><div class="hs-lbl">מענקים חד-פעמיים</div></div>
+      </div>
+    </div>
+    <div class="results-grid" id="resultsGrid"></div>
+    <div class="detail-section" id="detailSection"></div>
+
+    <a class="wa-cta" href="https://api.whatsapp.com/send/?phone=97246553363&text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A0%D7%99%20%D7%9E%D7%AA%D7%A2%D7%A0%D7%99%D7%99%D7%9F%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%95%D7%93%20%D7%A2%D7%9C%20%D7%94%D7%98%D7%91%D7%95%D7%AA%20%D7%9C%D7%97%D7%91%D7%A8%D7%95%D7%AA%20%D7%94%D7%99%D7%99%D7%98%D7%A7%20%D7%91%D7%A6%D7%A4%D7%95%D7%9F&type=phone_number&app_absent=0" target="_blank">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      דברו איתי על הייטק בצפון
+    </a>
+
+    <div class="links-section">
+      <h3>מקורות ולינקים שימושיים</h3>
+      <div class="links-grid">
+        <div class="links-group">
+          <h4>רשות החדשנות</h4>
+          <ul>
+            <li><a href="https://innovationisrael.org.il/startupfund/" target="_blank">קרן ההזנק &ndash; מידע כללי</a></li>
+            <li><a href="https://innovationisrael.org.il/programs/rounda/" target="_blank">מסלול Round A (צמיחה)</a></li>
+            <li><a href="https://innovationisrael.org.il/kol_kore/peripherytechemployment/" target="_blank">הזנק להייטק &ndash; שלוחות בפריפריה</a></li>
+            <li><a href="https://innovationisrael.org.il/tax-benefit-guide/" target="_blank">מדריך הטבות מס</a></li>
+          </ul>
+          <h4 style="margin-top:14px">חוק עידוד השקעות הון</h4>
+          <ul>
+            <li><a href="https://he.afiklaw.com/articles/a416a" target="_blank">הטבות למפעל טכנולוגי (אפיק ושות׳)</a></li>
+            <li><a href="https://www.cpa.co.il/accounting-services/preferred-factory/" target="_blank">מפעל מועדף (שטיינמץ עמינח)</a></li>
+          </ul>
+        </div>
+        <div class="links-group">
+          <h4>משרד הכלכלה</h4>
+          <ul>
+            <li><a href="https://go.gov.il/04-18" target="_blank">הוראת מנכ"ל 4.18 (קליטת עובדים)</a></li>
+            <li><a href="https://www.gov.il/he/departments/topics/employment-prog/govil-landing-page" target="_blank">מסלולי הון אנושי</a></li>
+            <li><a href="https://www.gov.il/he/pages/economy-dgi-instructions-04-76" target="_blank">שימור פעילות בצפון (4.76)</a></li>
+          </ul>
+          <h4 style="margin-top:14px">מרכזי הייטק וסיוע פיננסי</h4>
+          <ul>
+            <li><a href="https://www.barlevpark.co.il/hi-tech" target="_blank">פארק תעשיות בר-לב</a></li>
+            <li><a href="https://tefen.muni.il/" target="_blank">מועצה תעשייתית מגדל תפן</a></li>
+            <li><a href="https://www.sba.org.il/hb/AidPrograms/Pages/default.aspx" target="_blank">מאגר תכניות סיוע (מעוף)</a></li>
+          </ul>
+          <p class="info-text" style="margin-top:8px">קרנות הלוואה: דרומה-צפונה (עד 2M), הגליל (עד 180K), הלוואות בערבות מדינה.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row center" style="margin-top:28px">
+      <button class="btn btn-secondary" onclick="goStep(2)">חזרה לעריכה</button>
+      <button class="btn btn-primary" style="flex:none;padding:12px 28px" onclick="window.print()">הדפסה / PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="site-footer">
+  <div class="inner">
+    <h3>הערות חשובות</h3>
+    <ul>
+      <li>המידע המוזן במחשבון אינו נשמר בשום מאגר.</li>
+      <li>המחשבון נועד לבדיקה ראשונית בלבד ואין לסמוך על המידע הניתן בעמוד זה באופן בלעדי.</li>
+      <li>החישובים מבוססים על מידע ציבורי נכון לשנת 2025 – ייתכנו שינויים ברגולציה, בתקנות ובשיעורי המענקים.</li>
+      <li>הזכאות בפועל תלויה בביקורת ואישור של רשות החדשנות ו/או משרד הכלכלה – התוצאות הן אומדן בלבד.</li>
+      <li>מומלץ להיוועץ ברואה חשבון או יועץ מס מוסמך לפני קבלת החלטות כלכליות.</li>
+      <li>שיעורי המענקים והזכאות כפופים לאישור הרשויות הרלוונטיות ועשויים להשתנות מעת לעת.</li>
+      <li>אין באמור משום התחייבות לקבלת ההטבות המפורטות.</li>
+      <li>ייתכנו הטבות נוספות שאינן כלולות במחשבון זה.</li>
+      <li>כל הסכומים הם באומדן ועשויים להשתנות בהתאם לנסיבות הספציפיות של כל חברה.</li>
+    </ul>
+    <button class="sources-toggle" onclick="toggleSources(this)">
+      <span class="arrow">◀</span> מקורות ומידע רשמי
+    </button>
+    <div class="sources-list" id="sourcesList">
+      <h4>רשות החדשנות</h4>
+      <a href="https://innovationisrael.org.il/startupfund/" target="_blank" rel="noopener">קרן ההזנק – מידע כללי</a>
+      <a href="https://innovationisrael.org.il/programs/rounda/" target="_blank" rel="noopener">מסלול Round A (צמיחה)</a>
+      <a href="https://innovationisrael.org.il/kol_kore/peripherytechemployment/" target="_blank" rel="noopener">הזנק להייטק – פתיחת שלוחות בפריפריה</a>
+      <a href="https://innovationisrael.org.il/tax-benefit-guide/" target="_blank" rel="noopener">מדריך להגשת בקשות להטבות מס</a>
+
+      <h4>משרד הכלכלה</h4>
+      <a href="https://go.gov.il/04-18" target="_blank" rel="noopener">הוראת מנכ״ל 4.18 – קליטת עובדים בשכר גבוה</a>
+      <a href="https://www.gov.il/he/departments/topics/employment-prog/govil-landing-page" target="_blank" rel="noopener">מסלולי הון אנושי</a>
+      <a href="https://www.gov.il/he/pages/economy-dgi-instructions-04-76" target="_blank" rel="noopener">שימור פעילות עסקית בצפון (הוראה 4.76)</a>
+
+      <h4>חוק עידוד השקעות הון</h4>
+      <a href="https://he.afiklaw.com/articles/a416a" target="_blank" rel="noopener">הטבות מס למפעל טכנולוגי – אפיק ושות׳</a>
+      <a href="https://www.cpa.co.il/accounting-services/preferred-factory/" target="_blank" rel="noopener">מפעל מועדף – שטיינמץ עמינח</a>
+
+      <h4>סיוע לעסקים</h4>
+      <a href="https://www.sba.org.il/hb/AidPrograms/Pages/default.aspx" target="_blank" rel="noopener">הסוכנות לעסקים קטנים ובינוניים – מאגר תכניות</a>
+
+      <h4>מרכזי הייטק בצפון</h4>
+      <a href="https://www.barlevpark.co.il/hi-tech" target="_blank" rel="noopener">פארק תעשיות הייטק בר-לב</a>
+      <a href="https://tefen.muni.il/" target="_blank" rel="noopener">מועצה תעשייתית מגדל תפן</a>
+      <a href="https://wegalil.org/" target="_blank" rel="noopener">אשכול רשויות גליל מערבי</a>
+    </div>
+  </div>
+</div>
+
+<!-- RESET CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h4>איפוס המחשבון</h4>
+    <p>כל הנתונים שהוזנו יימחקו. להמשיך?</p>
+    <div class="cb-btns">
+      <button onclick="doReset()" style="background:var(--danger);color:#fff">כן, אפס</button>
+      <button onclick="closeConfirm()" style="background:#F1F5F9;color:var(--text)">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = id => Number($(id)?.value || 0);
+const val = id => $(id)?.value || '';
+const fmt = n => isFinite(n) && n !== 0 ? n.toLocaleString('he-IL',{maximumFractionDigits:0}) : '0';
+function radioVal(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; }
+
+function toggleSources(btn){
+  const list = $('sourcesList');
+  const isOpen = list.classList.toggle('show');
+  btn.classList.toggle('open', isOpen);
+}
+
+function confirmReset(){ $('confirmOverlay').classList.add('show'); }
+function closeConfirm(){ $('confirmOverlay').classList.remove('show'); }
+function doReset(){ closeConfirm(); resetAll(); }
+
+function clearErrors(){
+  document.querySelectorAll('.has-error').forEach(el => el.classList.remove('has-error'));
+  document.querySelectorAll('.error-msg').forEach(el => el.classList.remove('show'));
+}
+function showError(inputId, msgId){
+  $(inputId)?.classList.add('has-error');
+  if(msgId) $(msgId)?.classList.add('show');
+}
+function validateStep(n){
+  clearErrors();
+  let valid = true;
+  if(n === 0){
+    const rev = num('annualRevenue'), prof = num('annualProfit');
+    if(rev > 0 && prof > rev){ showError('annualProfit','errProfit'); valid = false; }
+  }
+  if(n === 1){
+    const rev = num('annualRevenue'), rnd = num('rndSpend');
+    if(rev > 0 && rnd > rev){ showError('rndSpend','errRnd'); valid = false; }
+  }
+  return valid;
+}
+function validateAndNext(i){ if(validateStep(i)) goStep(i+1); }
+
+let currentStep = 0;
+const dots = document.querySelectorAll('.step-dot');
+const lines = document.querySelectorAll('.step-line');
+const panels = document.querySelectorAll('.step-panel');
+
+function goStep(n){
+  currentStep = n;
+  panels.forEach((p,i) => p.classList.toggle('active', i===n));
+  dots.forEach((d,i) => { d.classList.remove('active','done'); if(i<n) d.classList.add('done'); else if(i===n) d.classList.add('active'); });
+  lines.forEach((l,i) => l.classList.toggle('done', i<n));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n === 3) calcAll();
+}
+
+let selectedFunding = null;
+function selectFunding(type){
+  if(selectedFunding === type){ selectedFunding=null; document.querySelectorAll('.funding-card').forEach(c=>c.classList.remove('selected')); document.querySelectorAll('.funding-form').forEach(f=>f.classList.remove('active')); return; }
+  selectedFunding = type;
+  document.querySelectorAll('.funding-card').forEach(c=>c.classList.remove('selected'));
+  $('fc-'+type).classList.add('selected');
+  document.querySelectorAll('.funding-form').forEach(f=>f.classList.remove('active'));
+  const form = $('form-'+type); if(form) form.classList.add('active');
+}
+function calcAndShow(){ goStep(3); }
+
+function fillExample(){
+  $('annualRevenue').value=30000000;$('annualProfit').value=5000000;$('exportPct').value=30;
+  document.querySelector('input[name="marketResidents"][value="yes"]').checked=true;
+  document.querySelector('input[name="techIncome"][value="yes"]').checked=true;
+  $('baselineCorpTax').value=23;$('totalEmployees').value=30;$('rndEmployees').value=6;$('rndSpend').value=2600000;
+  $('ceoHeadcount').value=20;$('ceoAvgSalary').value=24000;$('ceoPeripheryPct').value=65;$('ceo418Rate').value='0.30';
+  document.querySelector('input[name="ceoMix"][value="yes"]').checked=true;
+  selectFunding('seed');
+  $('seedRound').value=12000000;$('seedInvestor').value=15;$('seedFundingToDate').value=14000000;$('seedRevenue').value=3000000;
+  $('annualDividend').value=1000000;$('ipSaleValue').value=50000000;$('tenufaBudget').value=250000;
+  $('juniorCount').value=12;$('seniorCount').value=3;$('branchBudget').value=6000000;
+  goStep(3);
+}
+
+function resetAll(){
+  document.querySelectorAll('input[type=number]').forEach(i=>i.value='');
+  $('exportPct').value=25;$('baselineCorpTax').value=23;$('ceoPeripheryPct').value=65;$('ceo418Rate').value='0.30';
+  document.querySelector('input[name="ceoMix"][value="yes"]').checked=true;
+  document.querySelector('input[name="marketResidents"][value="yes"]').checked=true;
+  document.querySelector('input[name="techIncome"][value="yes"]').checked=true;
+  $('bigRndRate').value='0.60';
+  selectedFunding=null;
+  document.querySelectorAll('.funding-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.funding-form').forEach(f=>f.classList.remove('active'));
+  clearErrors();
+  $('resultsGrid').innerHTML='';$('detailSection').innerHTML='';
+  $('heroTotal').textContent='\u20AA 0';$('heroAnnual').textContent='\u20AA0';$('heroOnetime').textContent='\u20AA0';
+  goStep(0);
+}
+
+function calcAll(){
+  const revenue=num('annualRevenue'),profit=num('annualProfit'),baseRate=num('baselineCorpTax')/100;
+  const exportPct=num('exportPct'),marketOK=radioVal('marketResidents')==='yes',techOK=radioVal('techIncome')==='yes';
+  const baseTax=profit*baseRate,rndSpend=num('rndSpend'),rndEmp=num('rndEmployees'),totalEmp=num('totalEmployees');
+  const results=[],details=[];
+
+  const rndPctRev=revenue>0?(rndSpend/revenue)*100:0,rndPctEmp=totalEmp>0?(rndEmp/totalEmp)*100:0;
+  const rndOK=rndPctRev>=7||rndEmp>=3||rndPctEmp>=20;
+  const exportOK=exportPct>=25&&marketOK,techEligible=techOK&&exportOK&&rndOK;
+  const corpTaxSaving=techEligible?Math.max(0,baseTax-profit*0.075):0;
+  const corpIssues=[];
+  if(!techOK)corpIssues.push('הכנסה טכנולוגית לא מסומנת');
+  if(!exportOK)corpIssues.push('ייצוא/שוק יעד לא מתקיים');
+  if(!rndOK)corpIssues.push('תנאי מו"פ לא מתקיים');
+  results.push({label:'חיסכון מס חברות',value:corpTaxSaving,type:'annual',eligible:techEligible});
+  details.push({title:'מפעל טכנולוגי מועדף (מס 7.5%)',sub:techEligible?'זכאות אפשרית':corpIssues.join(' | '),amount:corpTaxSaving,ok:techEligible,annual:true});
+
+  const dividend=num('annualDividend'),divSaving=dividend>0&&techEligible?dividend*0.10:0;
+  if(dividend>0){results.push({label:'חיסכון מס דיבידנד',value:divSaving,type:'annual',eligible:techEligible});details.push({title:'מס דיבידנד (20% במקום 30%)',sub:techEligible?'זכאות אפשרית':'נדרשת זכאות למפעל מועדף',amount:divSaving,ok:dividend>0&&techEligible,annual:true});}
+
+  const ceoHC=num('ceoHeadcount'),ceoSalary=Math.min(num('ceoAvgSalary'),30000),ceoPeri=num('ceoPeripheryPct');
+  const ceoRate=Number(val('ceo418Rate')||0),ceoMix=radioVal('ceoMix')!=='no';
+  const ceoEligible=ceoHC>=5&&ceoHC<=100&&ceoPeri>=60&&ceoMix&&ceoSalary>0;
+  const ceoGrant=ceoEligible?ceoHC*ceoSalary*12*ceoRate:0;
+  const ceoIssues=[];
+  if(ceoHC>0&&ceoHC<5)ceoIssues.push('מינימום 5 עובדים');
+  if(ceoPeri<60&&ceoHC>0)ceoIssues.push('נדרש ≥60% תושבי פריפריה');
+  if(radioVal('ceoMix')==='no')ceoIssues.push('תמהיל שכר לא מתקיים');
+  if(ceoHC>0){results.push({label:'מענק שכר (4.18)',value:ceoGrant,type:'annual',eligible:ceoEligible});details.push({title:'הוראת מנכ"ל 4.18 (סבסוד שכר)',sub:ceoEligible?`${(ceoRate*100).toFixed(0)}% למשך 24 חודשים`:ceoIssues.join(' | '),amount:ceoGrant,ok:ceoEligible,annual:true});}
+
+  const rnd20a=rndSpend||num('bigRndSpend'),effectiveCorpRate=techEligible?0.075:baseRate;
+  let rnd20aSaving=0;
+  if(rnd20a>0){const imm=rnd20a*effectiveCorpRate,t=rnd20a/3;const sp=t*effectiveCorpRate+t*effectiveCorpRate/1.05+t*effectiveCorpRate/1.1025;rnd20aSaving=Math.max(0,imm-sp);results.push({label:'יתרון ניכוי מו"פ (20א׳)',value:rnd20aSaving,type:'annual',eligible:true});details.push({title:'סעיף 20א׳ (ניכוי מיידי מו"פ)',sub:'חיסכון תזרימי מדחיית מס',amount:rnd20aSaving,ok:true,annual:true});}
+
+  let fg=0,ft='',fo=false,fs='לא נבחר שלב גיוס';
+  if(selectedFunding==='preseed'){const r=num('preSeedRound'),i=num('preSeedInvestor');fo=r>0&&i>=15;fg=fo?Math.min(r*0.66,1650000):0;ft='Pre-Seed (66%, תקרה 1.65M)';fs=fo?`מענק: \u20AA${fmt(fg)}`:(r<=0?'לא הוזן סבב':'משקיע < 15%');}
+  else if(selectedFunding==='seed'){const r=num('seedRound'),i=num('seedInvestor'),f=num('seedFundingToDate'),v=num('seedRevenue');fo=r>0&&i>=15&&f<=15000000&&v<=3000000;fg=fo?Math.min(r*0.55,5500000):0;ft='Seed (55%, תקרה 5.5M)';const is=[];if(r<=0)is.push('לא הוזן סבב');if(i<15)is.push('משקיע < 15%');if(f>15000000)is.push('מימון > 15M');if(v>3000000)is.push('הכנסות > 3M');fs=fo?`מענק: \u20AA${fmt(fg)}`:is.join(' | ');}
+  else if(selectedFunding==='roundA'){const r=num('aRound'),i=num('aInvestor'),f=num('aFundingToDate'),v=num('aRevenue');fo=r>0&&i>=15&&f<=50000000&&v<=30000000;fg=fo?Math.min(r*0.33,16500000):0;ft='Round A (33%, תקרה 16.5M)';const is=[];if(r<=0)is.push('לא הוזן סבב');if(i<15)is.push('משקיע < 15%');if(f>50000000)is.push('גיוסים > 50M');if(v>30000000)is.push('הכנסות > 30M');fs=fo?`מענק: \u20AA${fmt(fg)}`:is.join(' | ');}
+  else if(selectedFunding==='bigCo'){const s=num('bigSalesUSD'),sp=num('bigRndSpend'),py=num('bigPersonYears'),rt=Number(val('bigRndRate')||0.6);fo=s>70000000&&sp>0&&py>=15;const ag=fo?sp*rt:0;fg=ag*3+(fo?3000000:0);ft=`מרכז מו"פ (${(rt*100).toFixed(0)}% \u00D7 3 שנים + 3M היערכות)`;const is=[];if(s<=70000000)is.push('מחזור \u2264 $70M');if(sp<=0)is.push('לא הוזנו הוצאות');if(py<15)is.push('שנות-אדם < 15');fs=fo?`מענק כולל: \u20AA${fmt(fg)}`:is.join(' | ');}
+  if(selectedFunding){results.push({label:'מענק גיוס/מו"פ',value:fg,type:'onetime',eligible:fo});details.push({title:ft||'מענק גיוס',sub:fs,amount:fg,ok:fo,annual:false});}
+
+  const ipVal=num('ipSaleValue'),ipSaving=ipVal>0?ipVal*0.13:0;
+  if(ipVal>0){results.push({label:'חיסכון מס מכירת IP',value:ipSaving,type:'onetime',eligible:true});details.push({title:'מס רווח הון (IP) \u2014 12% במקום 25%',sub:'בכפוף לאישור רשות החדשנות',amount:ipSaving,ok:true,annual:false});}
+
+  const tenB=num('tenufaBudget'),tenG=tenB>0?Math.min(tenB*0.80,200000):0;
+  if(tenB>0){results.push({label:'מענק תנופה',value:tenG,type:'onetime',eligible:true});details.push({title:'תנופה (Ideation) \u2014 80% עד 200K',sub:'ללא חובת מימון משלים',amount:tenG,ok:true,annual:false});}
+
+  const jun=num('juniorCount'),sen=num('seniorCount'),bB=num('branchBudget');
+  const bOK=sen>0&&jun>0&&bB>0&&jun<=sen*5,bG=bOK?Math.min(bB*0.50,15000000):0;
+  if(jun>0||bB>0){const bi=[];if(sen<=0)bi.push('נדרש לפחות חונך 1');if(jun>sen*5&&sen>0)bi.push(`יחס 1:5 לא מתקיים`);results.push({label:'מענק הזנק להייטק',value:bG,type:'onetime',eligible:bOK});details.push({title:'הזנק להייטק (שלוחה בפריפריה)',sub:bOK?`50% מתקציב, מענק: \u20AA${fmt(bG)}`:bi.join(' | '),amount:bG,ok:bOK,annual:false});}
+
+  const tA=results.filter(r=>r.type==='annual').reduce((s,r)=>s+r.value,0);
+  const tO=results.filter(r=>r.type==='onetime').reduce((s,r)=>s+r.value,0);
+  $('heroTotal').textContent=`\u20AA ${fmt(tA+tO)}`;
+  $('heroAnnual').textContent=`\u20AA${fmt(tA)}`;
+  $('heroOnetime').textContent=`\u20AA${fmt(tO)}`;
+
+  let cH='';results.forEach(r=>{const b=r.eligible?'<span class="rc-badge eligible">זכאות אפשרית</span>':'<span class="rc-badge not-eligible">לא זכאי</span>';cH+=`<div class="result-card"><div class="rc-label">${r.label}</div><div class="rc-value">\u20AA ${fmt(r.value)}</div>${b}</div>`;});
+  $('resultsGrid').innerHTML=cH;
+
+  let dH='<h3>פירוט מסלולים</h3>';details.forEach(d=>{const ic=d.ok?'<div class="dr-status yes">&#10003;</div>':'<div class="dr-status no">&#10007;</div>';const pr=d.annual?'<span style="font-size:10px;color:var(--muted)">/ שנה</span>':'<span style="font-size:10px;color:var(--muted)">חד-פעמי</span>';dH+=`<div class="detail-row"><div><div class="dr-title">${d.title}</div><div class="dr-sub">${d.sub}</div></div><div class="dr-right"><div><div class="dr-amount">\u20AA ${fmt(d.amount)}</div>${pr}</div>${ic}</div></div>`;});
+  $('detailSection').innerHTML=dH;
+}
+</script>
+</body>
+</html>
